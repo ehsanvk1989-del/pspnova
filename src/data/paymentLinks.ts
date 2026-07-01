@@ -1,0 +1,48 @@
+import type { PaymentLink } from '../types';
+import { PRIMARY_MERCHANT_ID } from './merchants';
+
+export const paymentLinks: PaymentLink[] = [
+  {
+    id: 'pay_4f72ab',
+    merchantId: PRIMARY_MERCHANT_ID,
+    amount: 149.0,
+    currency: 'USD',
+    orderId: 'ord_88291',
+    customerEmail: 'amelia.bennett@example.com',
+    description: 'Pro plan upgrade',
+    successUrl: 'https://lumenretail.com/thanks',
+    cancelUrl: 'https://lumenretail.com/cancelled',
+    status: 'paid',
+    createdAt: '2026-06-27T10:15:00.000Z',
+    checkoutUrl: '/checkout/pay_4f72ab',
+    transactionId: 'txn_0abcd0',
+  },
+  {
+    id: 'pay_9d13xc',
+    merchantId: PRIMARY_MERCHANT_ID,
+    amount: 59.99,
+    currency: 'USD',
+    orderId: 'ord_88304',
+    customerEmail: 'liam.fischer@example.com',
+    description: 'Annual membership',
+    successUrl: 'https://lumenretail.com/thanks',
+    cancelUrl: 'https://lumenretail.com/cancelled',
+    status: 'active',
+    createdAt: '2026-06-29T16:48:00.000Z',
+    checkoutUrl: '/checkout/pay_9d13xc',
+  },
+  {
+    id: 'pay_2k88mn',
+    merchantId: PRIMARY_MERCHANT_ID,
+    amount: 320.5,
+    currency: 'USD',
+    orderId: 'ord_88312',
+    customerEmail: 'sofia.rossi@example.com',
+    description: 'Consulting invoice',
+    successUrl: 'https://lumenretail.com/thanks',
+    cancelUrl: 'https://lumenretail.com/cancelled',
+    status: 'active',
+    createdAt: '2026-06-30T09:02:00.000Z',
+    checkoutUrl: '/checkout/pay_2k88mn',
+  },
+];

@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@layer components {
+  /* Design token: the standard card surface used across the app. */
+  .surface-card {
+    @apply rounded-lg border border-slate-200 bg-white shadow-card;
+  }
+
+  /* Design token: subtle mono chip for IDs. */
+  .id-chip {
+    @apply inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600;
+  }
+}
