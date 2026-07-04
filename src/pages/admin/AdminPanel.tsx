@@ -180,16 +180,16 @@ export function AdminPanel() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="Total merchants" value={formatNumber(merchants.length)} icon={Building2} />
         <MetricCard
-          label="Total volume"
+          label="Demo volume"
           value={formatCompactCurrency(metrics.volume, 'USD')}
           icon={DollarSign}
-          hint="processed across platform"
+          hint="mixed currencies; no FX conversion"
         />
         <MetricCard
           label="Platform revenue"
           value={formatCompactCurrency(metrics.revenue, 'USD')}
           icon={TrendingUp}
-          hint="est. 2.5% take rate"
+          hint="est. 2.5% of demo volume"
         />
         <MetricCard
           label="Failed payment rate"
@@ -206,7 +206,12 @@ export function AdminPanel() {
       <Section id="merchants">
         <Card>
           <CardHeader title="Merchants" subtitle={`${merchants.length} on the platform`} />
-          <DataTable columns={merchantColumns} data={merchants} rowKey={(m) => m.id} />
+          <DataTable
+            columns={merchantColumns}
+            data={merchants}
+            rowKey={(m) => m.id}
+            empty={{ title: 'No merchants', description: 'No merchants have onboarded yet.' }}
+          />
         </Card>
       </Section>
 
@@ -217,7 +222,12 @@ export function AdminPanel() {
             title="Recent transactions"
             subtitle={`Latest 12 of ${formatNumber(transactions.length)} platform-wide`}
           />
-          <DataTable columns={txnColumns} data={recentTxns} rowKey={(t) => t.id} />
+          <DataTable
+            columns={txnColumns}
+            data={recentTxns}
+            rowKey={(t) => t.id}
+            empty={{ title: 'No transactions', description: 'No payments have been processed yet.' }}
+          />
         </Card>
       </Section>
 
@@ -312,7 +322,12 @@ export function AdminPanel() {
       <Section id="settlements">
         <Card>
           <CardHeader title="Settlement overview" subtitle="Platform payouts" />
-          <DataTable columns={settlementColumns} data={settlements} rowKey={(s) => s.id} />
+          <DataTable
+            columns={settlementColumns}
+            data={settlements}
+            rowKey={(s) => s.id}
+            empty={{ title: 'No settlements', description: 'No payouts have been scheduled yet.' }}
+          />
         </Card>
       </Section>
     </div>

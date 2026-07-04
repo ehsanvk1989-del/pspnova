@@ -13,8 +13,20 @@ import {
 import { useDemo, type SimulationOutcome } from '../../store/DemoContext';
 import { PaymentMethodSelector } from '../../components/PaymentMethodSelector';
 import { Button } from '../../components/ui/Button';
+import { Spinner } from '../../components/ui/Spinner';
+import { useToast } from '../../components/ui/Toast';
 import { formatCurrency, formatMethod } from '../../utils/format';
 import type { PaymentMethod, Transaction } from '../../types';
+
+const OUTCOME_TOAST: Record<
+  SimulationOutcome,
+  { title: string; tone: 'success' | 'error' | 'warning' | 'info' }
+> = {
+  success: { title: 'Payment successful', tone: 'success' },
+  failure: { title: 'Payment failed', tone: 'error' },
+  pending: { title: 'Payment pending', tone: 'warning' },
+  cancel: { title: 'Payment cancelled', tone: 'info' },
+};
 
 const RESULT_META: Record<
   SimulationOutcome,
@@ -80,6 +92,7 @@ function NotFound({ paymentId }: { paymentId?: string }) {
 export function Checkout() {
   const { paymentId } = useParams();
   const navigate = useNavigate();
+  const { toast } = useToast();
   const { paymentLinks, merchants, currentMerchant, simulatePaymentOutcome } =
     useDemo();
 
@@ -89,6 +102,7 @@ export function Checkout() {
   );
 
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const [processing, setProcessing] = useState<SimulationOutcome | null>(null);
   const [result, setResult] = useState<{
     outcome: SimulationOutcome;
     txn: Transaction;
@@ -100,9 +114,42 @@ export function Checkout() {
     merchants.find((m) => m.id === link.merchantId) ?? currentMerchant;
 
   const runOutcome = (outcome: SimulationOutcome) => {
-    const txn = simulatePaymentOutcome({ link, method, outcome });
-    setResult({ outcome, txn });
+    if (processing) return;
+    setProcessing(outcome);
+    // Brief simulated processing delay so the checkout feels real.
+    window.setTimeout(() => {
+      const txn = simulatePaymentOutcome({ link, method, outcome });
+      setResult({ outcome, txn });
+      setProcessing(null);
+      const t = OUTCOME_TOAST[outcome];
+      toast({ title: t.title, description: `${txn.id} · ${merchant.name}`, tone: t.tone });
+    }, 900);
   };
+
+  // Processing screen
+  if (processing) {
+    return (
+      <div className="w-full max-w-md">
+        <div className="surface-card flex flex-col items-center px-8 py-14 text-center">
+          <Spinner size={32} className="text-primary-600" />
+          <h1 className="mt-4 text-lg font-semibold text-slate-900">
+            Processing payment…
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Contacting the payment network (simulated).
+          </p>
+          <div className="mt-6 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left text-sm">
+            <div className="flex justify-between">
+              <span className="text-slate-500">Amount</span>
+              <span className="font-medium text-slate-900">
+                {formatCurrency(link.amount, link.currency)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Result screen
   if (result) {

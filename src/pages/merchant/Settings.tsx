@@ -6,6 +6,7 @@ import { Card, CardHeader } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Button } from '../../components/ui/Button';
+import { Spinner } from '../../components/ui/Spinner';
 import { cn } from '../../utils/cn';
 import type { Currency, MerchantSettings, NotificationSettings } from '../../types';
 
@@ -60,6 +61,7 @@ export function Settings() {
   const { settings, setSettings } = useDemo();
   const { toast } = useToast();
   const [draft, setDraft] = useState<MerchantSettings>(settings);
+  const [saving, setSaving] = useState(false);
 
   const dirty = useMemo(
     () => JSON.stringify(draft) !== JSON.stringify(settings),
@@ -73,8 +75,18 @@ export function Settings() {
     setDraft((d) => ({ ...d, notifications: { ...d.notifications, [key]: value } }));
 
   const save = () => {
-    setSettings(draft);
-    toast({ title: 'Settings saved', description: 'Your changes have been persisted.', tone: 'success' });
+    if (saving) return;
+    setSaving(true);
+    // Brief simulated save so the action feels real.
+    window.setTimeout(() => {
+      setSettings(draft);
+      setSaving(false);
+      toast({
+        title: 'Settings saved',
+        description: 'Your changes have been persisted.',
+        tone: 'success',
+      });
+    }, 600);
   };
 
   const reset = () => setDraft(settings);
@@ -207,20 +219,29 @@ export function Settings() {
       {/* Sticky save bar */}
       <div className="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white/90 px-5 py-3 shadow-card backdrop-blur">
         <p className="text-sm text-slate-500">
-          {dirty ? 'You have unsaved changes.' : 'All changes saved.'}
+          {saving
+            ? 'Saving…'
+            : dirty
+              ? 'You have unsaved changes.'
+              : 'All changes saved.'}
         </p>
         <div className="flex gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={reset}
-            disabled={!dirty}
+            disabled={!dirty || saving}
             leftIcon={<RotateCcw size={15} />}
           >
             Discard
           </Button>
-          <Button size="sm" onClick={save} disabled={!dirty} leftIcon={<Save size={15} />}>
-            Save changes
+          <Button
+            size="sm"
+            onClick={save}
+            disabled={!dirty || saving}
+            leftIcon={saving ? <Spinner size={15} /> : <Save size={15} />}
+          >
+            {saving ? 'Saving…' : 'Save changes'}
           </Button>
         </div>
       </div>

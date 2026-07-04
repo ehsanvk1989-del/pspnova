@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Bell, LogOut, Search } from 'lucide-react';
+import { Bell, LogOut, Search, Menu } from 'lucide-react';
 import { Badge } from './ui/Badge';
 
 interface HeaderProps {
@@ -7,6 +7,7 @@ interface HeaderProps {
   subtitle?: string;
   merchantName?: string;
   variant?: 'merchant' | 'admin';
+  onMenuClick?: () => void;
 }
 
 export function Header({
@@ -14,15 +15,31 @@ export function Header({
   subtitle,
   merchantName,
   variant = 'merchant',
+  onMenuClick,
 }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/80 px-6 backdrop-blur">
-      <div className="min-w-0">
-        <h1 className="truncate text-lg font-semibold text-slate-900">{title}</h1>
-        {subtitle && <p className="truncate text-sm text-slate-500">{subtitle}</p>}
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/80 px-4 backdrop-blur sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          onClick={onMenuClick}
+          className="-ml-1 rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+          aria-label="Open menu"
+        >
+          <Menu size={20} />
+        </button>
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-semibold text-slate-900 sm:text-lg">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="hidden truncate text-sm text-slate-500 sm:block">
+              {subtitle}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <div className="relative hidden md:block">
           <Search
             size={16}

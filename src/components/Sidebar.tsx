@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   Users,
   Activity,
+  X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../utils/cn';
@@ -21,6 +22,8 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
 }
+
+export type SidebarVariant = 'merchant' | 'admin';
 
 const MERCHANT_NAV: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -42,7 +45,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: '/admin#activity', label: 'Activity', icon: Activity },
 ];
 
-function BrandMark({ variant }: { variant: 'merchant' | 'admin' }) {
+function BrandMark({ variant }: { variant: SidebarVariant }) {
   const Icon = variant === 'admin' ? ShieldCheck : Users;
   return (
     <div className="flex items-center gap-2.5 px-5 py-5">
@@ -60,11 +63,16 @@ function BrandMark({ variant }: { variant: 'merchant' | 'admin' }) {
   );
 }
 
-export function Sidebar({ variant }: { variant: 'merchant' | 'admin' }) {
+function SidebarContent({
+  variant,
+  onNavigate,
+}: {
+  variant: SidebarVariant;
+  onNavigate?: () => void;
+}) {
   const nav = variant === 'admin' ? ADMIN_NAV : MERCHANT_NAV;
-
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+    <>
       <BrandMark variant={variant} />
       <nav className="flex-1 space-y-1 px-3 py-2">
         {nav.map((item) => {
@@ -74,6 +82,7 @@ export function Sidebar({ variant }: { variant: 'merchant' | 'admin' }) {
               key={item.to}
               to={item.to}
               end={item.to === '/admin'}
+              onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
@@ -93,6 +102,59 @@ export function Sidebar({ variant }: { variant: 'merchant' | 'admin' }) {
         <p className="text-xs text-slate-400">Demo environment</p>
         <p className="text-xs text-slate-400">No real payments processed</p>
       </div>
+    </>
+  );
+}
+
+/** Fixed desktop rail (lg and up). */
+export function Sidebar({ variant }: { variant: SidebarVariant }) {
+  return (
+    <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+      <SidebarContent variant={variant} />
     </aside>
+  );
+}
+
+/** Slide-in drawer for mobile/tablet (below lg). */
+export function MobileNav({
+  variant,
+  open,
+  onClose,
+}: {
+  variant: SidebarVariant;
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        'fixed inset-0 z-50 lg:hidden',
+        open ? 'pointer-events-auto' : 'pointer-events-none',
+      )}
+      aria-hidden={!open}
+    >
+      <div
+        className={cn(
+          'absolute inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity',
+          open ? 'opacity-100' : 'opacity-0',
+        )}
+        onClick={onClose}
+      />
+      <aside
+        className={cn(
+          'absolute inset-y-0 left-0 flex w-64 flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-200',
+          open ? 'translate-x-0' : '-translate-x-full',
+        )}
+      >
+        <button
+          onClick={onClose}
+          className="absolute right-3 top-4 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          aria-label="Close menu"
+        >
+          <X size={18} />
+        </button>
+        <SidebarContent variant={variant} onNavigate={onClose} />
+      </aside>
+    </div>
   );
 }
