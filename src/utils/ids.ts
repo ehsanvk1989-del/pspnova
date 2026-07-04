@@ -40,3 +40,16 @@ export function ordId(): string {
 export function genericId(prefix: string): string {
   return `${prefix}_${randomToken(8)}`;
 }
+
+// Generate a PayNova-branded public/secret key pair. These are fake demo
+// strings — deliberately NOT in any real provider's key format.
+export function apiKeyPair(mode: 'live' | 'test'): {
+  publicKey: string;
+  secretKey: string;
+} {
+  const seed = randomToken(16);
+  return {
+    publicKey: `pnk_pub_${mode}_${seed.slice(0, 10)}`,
+    secretKey: `pnk_sec_${mode}_${seed}`,
+  };
+}

@@ -12,6 +12,7 @@ import type {
   Balance,
   Currency,
   Merchant,
+  MerchantSettings,
   PaymentLink,
   PaymentLinkStatus,
   PaymentMethod,
@@ -41,6 +42,25 @@ const seedBalance: Balance = {
   pending: 51940.1,
   settled: 80971.15,
   nextSettlementDate: '2026-07-03T00:00:00.000Z',
+};
+
+const seedSettings: MerchantSettings = {
+  businessName: 'Lumen Retail Co.',
+  supportEmail: 'support@lumenretail.com',
+  statementDescriptor: 'LUMEN RETAIL',
+  webhookUrl: WEBHOOK_TARGET,
+  defaultCurrency: 'USD',
+  bankAccount: '••••4021',
+  notifications: {
+    paymentSucceeded: true,
+    paymentFailed: true,
+    payoutSent: true,
+    weeklySummary: false,
+  },
+  branding: {
+    brandColor: '#4f46e5',
+    accentName: 'Indigo',
+  },
 };
 
 /** The four outcomes a customer can trigger on the hosted checkout. */
@@ -110,6 +130,7 @@ export interface DemoState {
   riskAlerts: RiskAlert[];
   activityLogs: ActivityLog[];
   balance: Balance;
+  settings: MerchantSettings;
 }
 
 export interface DemoContextValue extends DemoState {
@@ -123,6 +144,7 @@ export interface DemoContextValue extends DemoState {
   setRiskAlerts: React.Dispatch<React.SetStateAction<RiskAlert[]>>;
   setActivityLogs: React.Dispatch<React.SetStateAction<ActivityLog[]>>;
   setBalance: React.Dispatch<React.SetStateAction<Balance>>;
+  setSettings: React.Dispatch<React.SetStateAction<MerchantSettings>>;
   /** Create a payment link for the current merchant and return it. */
   createPaymentLink: (input: NewPaymentLinkInput) => PaymentLink;
   /**
@@ -171,6 +193,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     seedActivityLogs,
   );
   const [balance, setBalance] = useStoredState('balance', seedBalance);
+  const [settings, setSettings] = useStoredState('settings', seedSettings);
 
   const currentMerchant = useMemo(
     () => merchants.find((m) => m.id === PRIMARY_MERCHANT_ID) ?? merchants[0],
@@ -308,6 +331,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setRiskAlerts(seedRiskAlerts);
     setActivityLogs(seedActivityLogs);
     setBalance(seedBalance);
+    setSettings(seedSettings);
   };
 
   const value: DemoContextValue = {
@@ -320,6 +344,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     riskAlerts,
     activityLogs,
     balance,
+    settings,
     currentMerchant,
     setTransactions,
     setPaymentLinks,
@@ -329,6 +354,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setRiskAlerts,
     setActivityLogs,
     setBalance,
+    setSettings,
     createPaymentLink,
     simulatePaymentOutcome,
     resetDemo,

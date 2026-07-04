@@ -147,3 +147,24 @@ export interface Balance {
   settled: number;
   nextSettlementDate: string; // ISO
 }
+
+export interface NotificationSettings {
+  paymentSucceeded: boolean;
+  paymentFailed: boolean;
+  payoutSent: boolean;
+  weeklySummary: boolean;
+}
+
+export interface MerchantSettings {
+  businessName: string;
+  supportEmail: string;
+  statementDescriptor: string;
+  webhookUrl: string;
+  defaultCurrency: Currency;
+  bankAccount: string; // masked
+  notifications: NotificationSettings;
+  branding: {
+    brandColor: string; // hex
+    accentName: string;
+  };
+}
