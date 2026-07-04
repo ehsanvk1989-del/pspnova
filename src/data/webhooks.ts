@@ -7,7 +7,7 @@ const TARGET_URL = 'https://lumenretail.com/api/webhooks/paynova';
 // Webhooks page (Phase 4) has history on first load.
 export const webhooks: Webhook[] = transactions.slice(0, 22).flatMap((txn, i) => {
   const created: Webhook = {
-    id: `evt_${(i * 3301).toString(36).slice(0, 6).padEnd(6, '0')}`,
+    id: `evt_${(60466176 + i * 4).toString(36)}`,
     eventType: 'payment.created',
     transactionId: txn.id,
     targetUrl: TARGET_URL,
@@ -29,15 +29,18 @@ export const webhooks: Webhook[] = transactions.slice(0, 22).flatMap((txn, i) =>
   const outcomeType = outcomeMap[txn.status];
   if (!outcomeType) return [created];
 
-  const failedDelivery = i % 7 === 0;
+  // Vary delivery outcomes so the admin "Webhook failures" view has both
+  // failed (5xx, exhausted retries) and retrying (429, mid-retry) records.
+  const failed = i % 7 === 0;
+  const retrying = !failed && i % 9 === 0;
   const outcome: Webhook = {
-    id: `evt_${(i * 6607 + 13).toString(36).slice(0, 6).padEnd(6, '0')}`,
+    id: `evt_${(60466176 + i * 4 + 1).toString(36)}`,
     eventType: outcomeType,
     transactionId: txn.id,
     targetUrl: TARGET_URL,
-    httpStatus: failedDelivery ? 500 : 200,
-    deliveryStatus: failedDelivery ? 'failed' : 'delivered',
-    retryCount: failedDelivery ? 3 : 0,
+    httpStatus: failed ? 500 : retrying ? 429 : 200,
+    deliveryStatus: failed ? 'failed' : retrying ? 'retrying' : 'delivered',
+    retryCount: failed ? 3 : retrying ? 1 : 0,
     createdAt: txn.updatedAt,
   };
   return [created, outcome];

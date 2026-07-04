@@ -106,13 +106,15 @@ export function ApiKeys() {
   const { toast } = useToast();
   const [pendingRegen, setPendingRegen] = useState<ApiKey | null>(null);
 
-  const logActivity = (action: string, target: string) =>
+  const logActivity = (action: string, key: ApiKey, description: string) =>
     setActivityLogs((prev) => [
       {
         id: `act_${Date.now()}`,
         actor: currentMerchant.id,
         action,
-        target,
+        entityType: 'api_key',
+        entityId: key.id,
+        description,
         createdAt: new Date().toISOString(),
       },
       ...prev,
@@ -135,7 +137,7 @@ export function ApiKeys() {
           : k,
       ),
     );
-    logActivity('API key regenerated', `${key.label} (${key.id})`);
+    logActivity('API key regenerated', key, `${key.label} secret regenerated`);
     setPendingRegen(null);
     toast({
       title: 'Key regenerated',
@@ -151,7 +153,8 @@ export function ApiKeys() {
     );
     logActivity(
       next === 'disabled' ? 'API key disabled' : 'API key enabled',
-      `${key.label} (${key.id})`,
+      key,
+      `${key.label} ${next === 'disabled' ? 'disabled' : 're-enabled'} by merchant`,
     );
     toast({
       title: next === 'disabled' ? 'Key disabled' : 'Key enabled',

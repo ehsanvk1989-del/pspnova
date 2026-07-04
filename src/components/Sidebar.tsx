@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -63,6 +63,11 @@ function BrandMark({ variant }: { variant: SidebarVariant }) {
   );
 }
 
+const ACTIVE_CLASS =
+  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors bg-primary-50 text-primary-700';
+const INACTIVE_CLASS =
+  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+
 function SidebarContent({
   variant,
   onNavigate,
@@ -71,25 +76,43 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   const nav = variant === 'admin' ? ADMIN_NAV : MERCHANT_NAV;
+  const location = useLocation();
+
   return (
     <>
       <BrandMark variant={variant} />
       <nav className="flex-1 space-y-1 px-3 py-2">
         {nav.map((item) => {
           const Icon = item.icon;
+
+          // Admin items are same-route hash anchors, so drive the active state
+          // and scrolling from the current hash rather than NavLink's pathname
+          // match (which would light up every admin item at once).
+          if (variant === 'admin') {
+            const isActive =
+              item.to === '/admin'
+                ? location.hash === ''
+                : item.to === `/admin${location.hash}`;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                className={isActive ? ACTIVE_CLASS : INACTIVE_CLASS}
+              >
+                <Icon size={18} />
+                {item.label}
+              </Link>
+            );
+          }
+
           return (
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/admin'}
               onClick={onNavigate}
               className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-primary-50 text-primary-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                )
+                isActive ? ACTIVE_CLASS : INACTIVE_CLASS
               }
             >
               <Icon size={18} />

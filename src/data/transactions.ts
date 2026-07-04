@@ -92,7 +92,8 @@ function buildTransaction(index: number): Transaction {
 
   const seq = String(index).padStart(2, '0');
   return {
-    id: `txn_${(index * 7919).toString(36).slice(0, 6).padEnd(6, '0')}`,
+    // 36^5 offset guarantees a unique, fixed-width 6-char base36 token per index.
+    id: `txn_${(60466176 + index * 7919).toString(36)}`,
     merchantId: merchant.id,
     merchantName: merchant.name,
     orderId: `ord_${88000 + index}`,

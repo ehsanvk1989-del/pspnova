@@ -37,6 +37,25 @@ export type MerchantStatus = 'active' | 'suspended' | 'pending';
 
 export type RiskLevel = 'low' | 'medium' | 'high';
 
+export type RiskSeverity = 'low' | 'medium' | 'high' | 'critical';
+
+export type RiskAlertType =
+  | 'chargeback_ratio'
+  | 'velocity'
+  | 'high_risk_country'
+  | 'card_testing'
+  | 'account_change'
+  | 'large_transaction';
+
+export type ActivityEntityType =
+  | 'merchant'
+  | 'payment'
+  | 'payment_link'
+  | 'api_key'
+  | 'webhook'
+  | 'settlement'
+  | 'risk_alert';
+
 export interface Merchant {
   id: string; // mer_
   name: string;
@@ -103,6 +122,8 @@ export interface Webhook {
 
 export interface Settlement {
   id: string; // set_
+  merchantId: string; // mer_
+  merchantName: string;
   amount: number;
   currency: Currency;
   status: SettlementStatus;
@@ -114,8 +135,8 @@ export interface Settlement {
 export interface ApiKey {
   id: string;
   label: string;
-  publicKey: string; // pk_live_...
-  secretKey: string; // sk_live_... (masked in UI)
+  publicKey: string; // pnk_pub_...
+  secretKey: string; // pnk_sec_... (masked in UI)
   status: ApiKeyStatus;
   createdAt: string; // ISO
   lastUsedAt: string | null; // ISO
@@ -126,8 +147,9 @@ export interface RiskAlert {
   merchantId: string;
   merchantName: string;
   transactionId?: string;
-  level: RiskLevel;
-  reason: string;
+  severity: RiskSeverity;
+  type: RiskAlertType;
+  reason: string; // human-readable description
   createdAt: string; // ISO
   resolved: boolean;
 }
@@ -136,7 +158,9 @@ export interface ActivityLog {
   id: string;
   actor: string; // merchant / admin / system
   action: string;
-  target: string;
+  entityType: ActivityEntityType;
+  entityId: string;
+  description: string;
   createdAt: string; // ISO
 }
 

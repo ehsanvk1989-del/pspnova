@@ -1,8 +1,11 @@
 import type { Settlement } from '../types';
 
 export const settlements: Settlement[] = [
+  // Primary merchant (Lumen Retail Co. — USD)
   {
     id: 'set_2026_001',
+    merchantId: 'mer_100245',
+    merchantName: 'Lumen Retail Co.',
     amount: 42850.75,
     currency: 'USD',
     status: 'paid',
@@ -12,6 +15,8 @@ export const settlements: Settlement[] = [
   },
   {
     id: 'set_2026_002',
+    merchantId: 'mer_100245',
+    merchantName: 'Lumen Retail Co.',
     amount: 38120.4,
     currency: 'USD',
     status: 'paid',
@@ -21,6 +26,8 @@ export const settlements: Settlement[] = [
   },
   {
     id: 'set_2026_003',
+    merchantId: 'mer_100245',
+    merchantName: 'Lumen Retail Co.',
     amount: 51940.1,
     currency: 'USD',
     status: 'in_transit',
@@ -30,11 +37,47 @@ export const settlements: Settlement[] = [
   },
   {
     id: 'set_2026_004',
+    merchantId: 'mer_100245',
+    merchantName: 'Lumen Retail Co.',
     amount: 27310.0,
     currency: 'USD',
     status: 'pending',
     bankAccount: '••••4021',
     createdAt: '2026-07-01T00:00:00.000Z',
     expectedArrival: '2026-07-03T00:00:00.000Z',
+  },
+  // Other merchants (platform-wide overview)
+  {
+    id: 'set_2026_005',
+    merchantId: 'mer_100251',
+    merchantName: 'Northwind Travel',
+    amount: 29740.2,
+    currency: 'EUR',
+    status: 'paid',
+    bankAccount: '••••7788',
+    createdAt: '2026-06-28T00:00:00.000Z',
+    expectedArrival: '2026-06-30T00:00:00.000Z',
+  },
+  {
+    id: 'set_2026_006',
+    merchantId: 'mer_100263',
+    merchantName: 'Halcyon Fitness',
+    amount: 18420.55,
+    currency: 'GBP',
+    status: 'in_transit',
+    bankAccount: '••••3140',
+    createdAt: '2026-06-30T00:00:00.000Z',
+    expectedArrival: '2026-07-02T00:00:00.000Z',
+  },
+  {
+    id: 'set_2026_007',
+    merchantId: 'mer_100294',
+    merchantName: 'Dune & Co. Trading',
+    amount: 63180.0,
+    currency: 'AED',
+    status: 'pending',
+    bankAccount: '••••9002',
+    createdAt: '2026-07-01T00:00:00.000Z',
+    expectedArrival: '2026-07-04T00:00:00.000Z',
   },
 ];

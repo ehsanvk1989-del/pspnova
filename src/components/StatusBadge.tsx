@@ -26,6 +26,7 @@ const TONES: Record<string, BadgeTone> = {
   low: 'success',
   medium: 'warning',
   high: 'danger',
+  critical: 'danger',
 };
 
 const LABELS: Record<string, string> = {

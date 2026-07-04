@@ -8,11 +8,13 @@ import { formatCurrency, formatDate } from '../../utils/format';
 import type { Settlement } from '../../types';
 
 export function Balance() {
-  const { balance, settlements } = useDemo();
+  const { balance, settlements, currentMerchant } = useDemo();
 
-  const sorted = [...settlements].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  const sorted = [...settlements]
+    .filter((s) => s.merchantId === currentMerchant.id)
+    .sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
 
   const columns: Column<Settlement>[] = [
     {

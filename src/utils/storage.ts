@@ -1,7 +1,9 @@
 // Typed localStorage helpers. The demo persists all mutable state here so a
 // presenter can refresh the page and keep their session. There is no backend.
 
-const NAMESPACE = 'paynova';
+// Bump the version suffix whenever the persisted data shape changes so stale
+// localStorage from an earlier build is ignored and fresh seeds load instead.
+const NAMESPACE = 'paynova.v2';
 
 export function storageKey(key: string): string {
   return `${NAMESPACE}:${key}`;
